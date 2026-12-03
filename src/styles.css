@@ -503,7 +503,9 @@ html[data-lang="ml"] .welcome__text, html[data-lang="ta"] .welcome__text, html[d
 .footer__names { font-size: 40px; color: var(--forest); line-height: 1.2; }
 .footer__date { letter-spacing: .3em; color: var(--muted); font-size: 14px; margin: 4px 0 12px; }
 .footer__line { color: var(--muted); font-size: 15px; }
-.footer__credit { margin: 28px 0 0; font: 10px system-ui, sans-serif; color: var(--muted); opacity: .7; }
+.footer__credit { margin: 24px 0 0; font: 10px system-ui, sans-serif; color: var(--muted); opacity: .6; }
+.footer__credit summary { list-style: none; cursor: pointer; width: 14px; height: 14px; margin: 0 auto 6px; border: 1px solid currentColor; border-radius: 50%; font: italic 10px/12px Georgia, serif; }
+.footer__credit summary::-webkit-details-marker { display: none; }
 .footer__credit a { color: inherit; text-decoration: none; }
 
 /* ---------- Scroll reveal ---------- */
