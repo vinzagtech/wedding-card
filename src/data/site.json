@@ -65,5 +65,5 @@
     "openingPoster": "/videos/curtain-opening-poster.webp"
   },
 
-  "music": { "file": "/music/song.mp3", "startAt": 40 }
+  "music": { "file": "/music/song.mp3", "startAt": 0 }
 }

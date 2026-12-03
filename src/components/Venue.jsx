@@ -13,9 +13,12 @@ const pin = (
  * It starts on a globe, flies down to the venue, tilts into a 3D street view with extruded
  * buildings, drops a gold pin and then slowly circles it. The library (~250 KB gzipped) loads
  * only when the guest scrolls near the venue. Without WebGL it falls back to the Google embed.
+ * Phones skip the globe and the tile preload: a short flight from the city view starts as soon as
+ * that view has loaded, and the Google embed takes over if it is not there within PHONE_WAIT.
  */
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const START = { center: [76.5, 15], zoom: 1.4, pitch: 0, bearing: 0 };
+const PHONE_WAIT = 8000;
 
 /* soften the map into the card's cream, sage and gold */
 function tint(map) {
@@ -62,6 +65,8 @@ export default function Venue({ venue }) {
     const END = { center: venue.coords, zoom: 16.6, pitch: 62, bearing: -28 };
     const CITY = { center: venue.coords, zoom: 12.5, pitch: 0, bearing: 0 };
     const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+    const phone = window.matchMedia?.('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches;
+    let waitTimer = 0;
     let map = null;
     let cancelled = false;
     let visible = false;
@@ -85,16 +90,29 @@ export default function Venue({ venue }) {
       raf = requestAnimationFrame(orbit);
     };
 
+    // stop the 3D map and show the Google embed instead
+    const giveUp = () => {
+      if (cancelled) return;
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      clearTimeout(loadTimer);
+      clearTimeout(waitTimer);
+      watch.disconnect();
+      map?.remove();
+      map = null;
+      setFallback(true);
+    };
+
     const fly = () => {
       if (flown || !ready || !visible) return;
       flown = true;
-      setInView(true);
+      clearTimeout(waitTimer);
       el.classList.add('is-ready');
       if (reduce) { map.jumpTo(END); marker.getElement().classList.add('is-dropped'); return; }
       // one continuous move, soft at both ends; starts once the frame has lifted
       setTimeout(() => {
         if (cancelled) return;
-        map.flyTo({ ...END, duration: 9000, curve: 1.3, easing: easeInOutSine, essential: true });
+        map.flyTo({ ...END, duration: phone ? 4000 : 9000, curve: 1.3, easing: easeInOutSine, essential: true });
         map.once('moveend', () => {
           if (cancelled) return;
           marker.getElement().classList.add('is-dropped');
@@ -122,7 +140,12 @@ export default function Venue({ venue }) {
 
     const watch = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (visible) { fly(); if (orbiting) orbit(); } else { cancelAnimationFrame(raf); last = 0; }
+      if (visible) {
+        setInView(true); // lift the frame at once, so the space is never blank
+        if (phone && !ready && !waitTimer) waitTimer = setTimeout(() => { if (!ready) giveUp(); }, PHONE_WAIT);
+        fly();
+        if (orbiting) orbit();
+      } else { cancelAnimationFrame(raf); last = 0; }
     }, { threshold: 0.5 });
 
     const load = new IntersectionObserver(async ([e]) => {
@@ -132,12 +155,13 @@ export default function Venue({ venue }) {
         const [{ default: maplibregl }] = await Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]);
         if (cancelled) return;
         map = new maplibregl.Map({
-          container: el, style: STYLE, ...START,
+          container: el, style: STYLE, ...(phone ? CITY : START),
           interactive: false, attributionControl: { compact: true }, fadeDuration: 0, maxPitch: 70
         });
-        loadTimer = setTimeout(() => { if (!marker && !cancelled) setFallback(true); }, 15000);
+        loadTimer = setTimeout(() => { if (!marker) giveUp(); }, 15000);
+        map.on('webglcontextlost', giveUp); // phones short of memory drop the 3D canvas
         map.on('style.load', () => {
-          try { map.setProjection({ type: 'globe' }); } catch { /* older engine: flat map */ }
+          if (!phone) try { map.setProjection({ type: 'globe' }); } catch { /* older engine: flat map */ }
           tint(map);
         });
         map.on('load', () => {
@@ -146,19 +170,20 @@ export default function Venue({ venue }) {
           // keep the map credits as the small (i) button instead of a banner across the map
           el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
           marker = new maplibregl.Marker({ element: pinElement(name), anchor: 'bottom' }).setLngLat(venue.coords).addTo(map);
-          preload();
+          if (phone) { ready = true; fly(); } else preload();
         });
-        watch.observe(box);
       } catch {
-        if (!cancelled) setFallback(true); // no WebGL or the library failed to load
+        giveUp(); // no WebGL or the library failed to load
       }
     }, { rootMargin: '600px 0px' });
     load.observe(box);
+    watch.observe(box);
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
       clearTimeout(loadTimer);
+      clearTimeout(waitTimer);
       load.disconnect();
       watch.disconnect();
       map?.remove();
@@ -186,7 +211,12 @@ export default function Venue({ venue }) {
           <div className={`map ${inView || fallback ? 'is-in' : ''}`}>
             {fallback
               ? <iframe title={`${t('venue')}: ${name}`} src={embed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-              : <div className="map__gl" ref={holder} role="img" aria-label={`${t('venue')}: ${name}, ${address}`} />}
+              : (
+                <>
+                  <div className="map__wait" aria-hidden="true">{pin}</div>
+                  <div className="map__gl" ref={holder} role="img" aria-label={`${t('venue')}: ${name}, ${address}`} />
+                </>
+              )}
           </div>
         </div>
         <a className="btn reveal" href={link} target="_blank" rel="noopener noreferrer">{t('viewOnMaps')}</a>
