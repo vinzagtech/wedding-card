@@ -156,7 +156,7 @@ export default function Venue({ venue }) {
         if (cancelled) return;
         map = new maplibregl.Map({
           container: el, style: STYLE, ...(phone ? CITY : START),
-          interactive: false, attributionControl: false, fadeDuration: 0, maxPitch: 70
+          interactive: false, attributionControl: { compact: true }, fadeDuration: 0, maxPitch: 70
         });
         loadTimer = setTimeout(() => { if (!marker) giveUp(); }, 15000);
         map.on('webglcontextlost', giveUp); // phones short of memory drop the 3D canvas
@@ -167,6 +167,8 @@ export default function Venue({ venue }) {
         map.on('load', () => {
           clearTimeout(loadTimer);
           if (cancelled) return;
+          // keep the map credits as the small (i) button instead of a banner across the map
+          el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
           marker = new maplibregl.Marker({ element: pinElement(name), anchor: 'bottom' }).setLngLat(venue.coords).addTo(map);
           if (phone) { ready = true; fly(); } else preload();
         });

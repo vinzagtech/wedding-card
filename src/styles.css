@@ -421,6 +421,12 @@ html[data-lang="ml"] .welcome__text, html[data-lang="ta"] .welcome__text, html[d
 .map__wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--forest); animation: map-wait 1.4s ease-in-out infinite alternate; }
 .map__wait svg { width: 48px; height: 48px; }
 @keyframes map-wait { from { opacity: .25; } to { opacity: .9; } }
+.map .maplibregl-ctrl-attrib { font-family: system-ui, sans-serif; font-size: 9px; background: rgba(251, 245, 232, .85); }
+/* credit button: a tiny faint i; the map names open only when it is tapped */
+.map .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 14px; margin: 6px; padding: 0 18px 0 0; border-radius: 7px; opacity: .55; }
+.map .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { background: transparent; }
+.map .maplibregl-ctrl-attrib.maplibregl-compact-show { padding-left: 6px; opacity: 1; }
+.map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button { width: 14px; height: 14px; background-size: 14px; }
 /* gold pin: drops in once the camera lands, then pulses */
 .map-pin { position: relative; width: 40px; height: 52px; pointer-events: none; }
 .map-pin__icon { position: relative; z-index: 2; opacity: 0; transform: translateY(-60px); filter: drop-shadow(0 6px 6px rgba(30, 40, 20, .35)); }
@@ -503,10 +509,6 @@ html[data-lang="ml"] .welcome__text, html[data-lang="ta"] .welcome__text, html[d
 .footer__names { font-size: 40px; color: var(--forest); line-height: 1.2; }
 .footer__date { letter-spacing: .3em; color: var(--muted); font-size: 14px; margin: 4px 0 12px; }
 .footer__line { color: var(--muted); font-size: 15px; }
-.footer__credit { margin: 24px 0 0; font: 10px system-ui, sans-serif; color: var(--muted); opacity: .6; }
-.footer__credit summary { list-style: none; cursor: pointer; width: 14px; height: 14px; margin: 0 auto 6px; border: 1px solid currentColor; border-radius: 50%; font: italic 10px/12px Georgia, serif; }
-.footer__credit summary::-webkit-details-marker { display: none; }
-.footer__credit a { color: inherit; text-decoration: none; }
 
 /* ---------- Scroll reveal ---------- */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--d, 0s); }
