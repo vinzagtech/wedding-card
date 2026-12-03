@@ -1,0 +1,21 @@
+{
+  "name": "wedding-card-muslim-theme",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobile-first wedding invitation website (React + Vite): green & cream garden theme, six languages.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "maplibre-gl": "^5.24.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "vite": "5.4.11"
+  }
+}
